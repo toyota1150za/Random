@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cute Sound Sky Race - Full HD Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: #e3f2fd;
+            color: #2c3e50;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* หน้าจอตั้งค่าสุดน่ารัก */
+        .screen-setup {
+            width: 100%;
+            max-width: 700px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(173, 216, 230, 0.4);
+            border: 4px solid #b3e5fc;
+            z-index: 10;
+        }
+
+        .screen-setup h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #0288d1;
+            font-weight: 800;
+            font-size: 2.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #546e7a;
+            font-size: 1.2rem;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            background: #f1f8e9;
+            border: 2px solid #cfd8dc;
+            color: #2c3e50;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            width: 100%;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4fc3f7 0%, #0288d1 100%);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(79, 195, 247, 0.3);
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .btn-add { background: linear-gradient(135deg, #81c784 0%, #388e3c 100%); color: white; }
+        .btn-set {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #ffb74d 0%, #f57c00 100%);
+            color: #fff;
+            margin-top: 15px;
+            font-weight: 800;
+        }
+
+        .badge-list {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 14px;
+            max-height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .badge-item {
+            background: #e1f5fe;
+            color: #0288d1;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #b3e5fc;
+        }
+
+        .badge-item span {
+            color: #e53935;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* สนามแข่งพาสเทล */
+        .screen-race {
+            display: none;
+            width: 1920px;
+            height: 1080px;
+            flex-direction: column;
+            background: #e3f2fd;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .top-bar {
+            width: 100%;
+            height: 120px;
+            background: #ffffff;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 6px solid #b3e5fc;
+        }
+
+        .top-bar .btn-control {
+            background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-radius: 16px;
+        }
+        .top-bar .btn-pause { background: linear-gradient(135deg, #4fc3f7 0%, #2196f3 100%); color: white; }
+        .top-bar .btn-back { background: linear-gradient(135deg, #ff8a80 0%, #e53935 100%); color: white; }
+
+        .timer-display {
+            background: #fff8e1;
+            color: #ffb300;
+            font-family: monospace;
+            font-size: 4rem;
+            font-weight: bold;
+            padding: 5px 60px;
+            border-radius: 50px;
+            border: 5px solid #ffe082;
+        }
+
+        .race-track {
+            width: 100%;
+            height: 820px; 
+            background: #bbdefb; 
+            position: relative;
+            overflow: hidden;
+            border-bottom: 6px solid #90caf9;
+            background-image: linear-gradient(90deg, #ffffff 50%, transparent 50%);
+            background-size: 80px 6px;
+            background-repeat: repeat-x;
+            background-position: 0 50%;
+        }
+
+        .race-track.moving {
+            animation: moveRoad 0.22s linear infinite;
+        }
+
+        @keyframes moveRoad {
+            0% { background-position: 0 50%; }
+            100% { background-position: -80px 50%; }
+        }
+
+        .track-border {
+            position: absolute;
+            left: 0; right: 0; height: 20px;
+            background: repeating-linear-gradient(-45deg, #ffc107, #ffc107 20px, #ffffff 20px, #ffffff 40px);
+            background-size: 56px 20px;
+            z-index: 6;
+        }
+        .track-border.top { top: 0; border-bottom: 2px solid #b3e5fc; }
+        .track-border.bottom { bottom: 0; border-top: 2px solid #b3e5fc; }
+        
+        .race-track.moving .track-border {
+            animation: moveBorder 0.12s linear infinite;
+        }
+        @keyframes moveBorder {
+            0% { background-position: 0 0; }
+            100% { background-position: -56px 0; }
+        }
+
+        .finish-line {
+            position: absolute;
+            right: -150px; 
+            top: 0;
+            bottom: 0;
+            width: 60px;
+            background-image: linear-gradient(45deg, #0288d1 25%, transparent 25%), 
+                              linear-gradient(-45deg, #0288d1 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #0288d1 75%), 
+                              linear-gradient(-45deg, transparent 75%, #0288d1 75%);
+            background-size: 30px 30px;
+            background-color: #fff;
+            box-shadow: -4px 0 15px rgba(2, 136, 209, 0.2);
+            transition: right 2s cubic-bezier(0.1, 0.8, 0.3, 1);
+            z-index: 5;
+        }
+
+        .finish-line.reveal {
+            right: 320px; 
+        }
+
+        .car {
+            position: absolute;
+            display: flex;
+            flex-direction: row; 
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+            will-change: transform;
+            left: 0;
+            top: 0;
+        }
+
+        .car-sprite {
+            font-size: 3.6rem;
+            filter: drop-shadow(3px 4px 6px rgba(0,0,0,0.15));
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .car-number {
+            background: #ffffff;
+            color: #0288d1;
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 4px 14px;
+            border-radius: 12px;
+            border: 3px solid #4fc3f7;
+            box-shadow: 0 4px 8px rgba(79, 195, 247, 0.2);
+            white-space: nowrap;
+        }
+
+        .bottom-status {
+            width: 100%;
+            height: 140px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;
+            font-weight: bold;
+            color: #0288d1;
+            border-top: 6px solid #b3e5fc;
+        }
+
+        /* ป๊อปอัปประกาศผล */
+        .popup-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(227, 242, 253, 0.85); 
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-content {
+            background: #ffffff;
+            padding: 50px 80px;
+            border-radius: 32px;
+            border: 6px solid #4fc3f7;
+            box-shadow: 0 20px 50px rgba(79, 195, 247, 0.3);
+            text-align: center;
+            transform: scale(0.7);
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popUp {
+            to { transform: scale(1); }
+        }
+
+        .popup-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #ffb300;
+            margin-bottom: 20px;
+        }
+
+        .popup-winner-badge {
+            background: #e1f5fe;
+            padding: 20px 60px;
+            border-radius: 24px;
+            display: inline-block;
+            border: 4px dashed #4fc3f7;
+            margin-bottom: 35px;
+        }
+
+        .popup-winner-text {
+            font-size: 6rem;
+            font-weight: 800;
+            color: #0288d1;
+        }
+
+        .btn-close-popup {
+            background: linear-gradient(135deg, #ffb74d 0%, #f57c00 100%);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(245, 124, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn-close-popup:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen-setup" id="setupScreen">
+        <h2>✨ Cute Melody Race ✨</h2>
+        
+        <div class="form-group">
+            <label>⏱️ ตั้งเวลาจับถอยหลังแข่งขัน (วินาที):</label>
+            <input type="number" id="timeInput" value="10" min="1">
+        </div>
+
+        <div class="form-group">
+            <label>⚡ วิธีที่ 1: เพิ่มช่วงเลขที่แบบด่วน (Auto):</label>
+            <div class="input-row">
+                <input type="number" id="startRange" value="1" placeholder="เริ่มต้น">
+                <span>ถึง</span>
+                <input type="number" id="endRange" value = "20" placeholder="สิ้นสุด">
+                <button class="btn" onclick="addRangeNumbers()">สร้าง</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>👥 วิธีที่ 2: เพิ่ม/ตรวจสอบ เลขที่รายบุคคล:</label>
+            <div class="input-row">
+                <input type="number" id="singleInput" placeholder="ใส่ตัวเลข เช่น 5">
+                <button class="btn btn-add" onclick="addSingleNumber()">เพิ่ม +</button>
+            </div>
+            
+            <div class="badge-list" id="badgeList">
+                <span style="color:#aaa; font-size:1rem;">ยังไม่มีเลขที่ในระบบ</span>
+            </div>
+        </div>
+
+        <button class="btn btn-set" onclick="goToRaceScreen()">🏁 เข้าสู่สนามแข่งพาสเทล</button>
+    </div>
+
+    <div class="screen-race" id="raceScreen">
+        <div class="top-bar">
+            <div class="control-btns">
+                <button class="btn btn-control" id="startBtn" onclick="startCarRace()">Start Race 🚀</button>
+                <button class="btn btn-control btn-back" onclick="goToSetupScreen()">ย้อนกลับ</button>
+            </div>
+            
+            <div class="timer-display" id="timerDisplay">00:00:10</div>
+            
+            <div class="control-btns">
+                <button class="btn btn-control btn-pause" onclick="pauseRace()">หยุดชั่วคราว</button>
+            </div>
+        </div>
+
+        <div class="race-track" id="raceTrack">
+            <div class="track-border top"></div>
+            <div class="finish-line" id="finishLine"></div>
+            <div class="track-border bottom"></div>
+        </div>
+
+        <div class="bottom-status" id="winnerBoard">🚌 รถแข่งทุกคันพร้อมซิ่งแล้วจ้า!</div>
+
+        <div class="popup-overlay" id="victoryPopup">
+            <div class="popup-content">
+                <div class="popup-title">🎉 ยินดีด้วยน้าาา 🎉</div>
+                <div class="popup-winner-badge">
+                    <div class="popup-winner-text" id="popupWinnerText">NO. 5</div>
+                </div>
+                <div>
+                    <button class="btn-close-popup" onclick="closePopup()">เล่นอีกรอบ 🌟</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let numbers = [];      
+        let cars = [];         
+        let timerInterval;     
+        let animationFrameId;   
+        let totalRaceTime = 10; 
+        let timeLeft = 10;     
+        let isRacing = false;
+        let luckyWinnerId = null; 
+        let raceStartTime = null; 
+        let pausedElapsed = 0; 
+
+        // ระบบ Audio สำหรับสร้างเสียงดนตรีสดใสพาสเทล
+        let audioCtx = null;
+        let melodyInterval = null; 
+
+        const carEmojis = ['🏎️', '🚗', '🚒', '🚑', '🚕', '🚌', '🚚'];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // ฟังก์ชันสร้างเสียงโน้ตเดี่ยวโทนละมุนหวาน (Cute Sine/Triangle Synth)
+        function playCuteNote(freq, duration, volume = 0.1, type = 'sine') {
+            if (!audioCtx) return;
+            let osc = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+            
+            osc.type = type; 
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+            // ค่อยๆ เฟดเสียงออกนุ่มๆ ไม่ให้สะดุดหู
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // 🎵 เริ่มเล่นทำนองเพลงคาเฟ่พาสเทลคลอเบาๆ ระหว่างแข่งรถ
+        function startCuteCafeBGM() {
+            initAudio();
+            if (!audioCtx || melodyInterval) return;
+
+            // ตัวโน้ตเมโลดี้สุดน่ารัก (C Major Pentatonic Scale สไตล์สดใสสบายใจ)
+            const melodyNotes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+            let step = 0;
+
+            melodyInterval = setInterval(() => {
+                if (!isRacing) return;
+                
+                // สุ่มดีไซน์แพทเทิร์นเมโลดี้ให้ไม่น่าเบื่อ
+                let noteFreq = melodyNotes[step % melodyNotes.length];
+                if (Math.random() > 0.4) {
+                    playCuteNote(noteFreq, 0.25, 0.05, 'sine');
+                }
+                
+                // เติมเบสเสียงนุ่มๆ คลอไปด้วยกันทุกๆ 2 จังหวะ
+                if (step % 2 === 0) {
+                    playCuteNote(noteFreq / 2, 0.4, 0.04, 'triangle');
+                }
+                
+                step++;
+            }, 250); // จังหวะดนตรีสนุกๆ 120 BPM
+        }
+
+        function stopCuteCafeBGM() {
+            if (melodyInterval) {
+                clearInterval(melodyInterval);
+                melodyInterval = null;
+            }
+        }
+
+        // 🏆 เสียงเอฟเฟกต์แสดงชัยชนะสไตล์คาเฟ่ (คอร์ดเมเจอร์ระยิบระยับ)
+        function playCuteVictorySound() {
+            if (!audioCtx) return;
+            // โน้ตเพลงโด-มี-ซอล-โดโดโด แบบก้าวกระโดดแจกความสดใส
+            const victoryNotes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+            victoryNotes.forEach((freq, index) => {
+                setTimeout(() => {
+                    playCuteNote(freq, 0.4, 0.08, 'sine');
+                }, index * 70);
+            });
+        }
+
+        function addRangeNumbers() {
+            const start = parseInt(document.getElementById('startRange').value);
+            const end = parseInt(document.getElementById('endRange').value);
+            if(isNaN(start) || isNaN(end) || start > end) {
+                alert('กรุณากรอกช่วงเลขที่ให้ถูกต้องครับ');
+                return;
+            }
+            numbers = [];
+            for(let i = start; i <= end; i++) numbers.push(i);
+            updateSetupBadges();
+        }
+
+        function addSingleNumber() {
+            const val = parseInt(document.getElementById('singleInput').value);
+            if(!isNaN(val) && !numbers.includes(val)) {
+                numbers.push(val);
+                numbers.sort((a,b) => a - b);
+                updateSetupBadges();
+                document.getElementById('singleInput').value = '';
+            }
+        }
+
+        function deleteNumber(num) {
+            numbers = numbers.filter(n => n !== num);
+            updateSetupBadges();
+        }
+
+        function updateSetupBadges() {
+            const list = document.getElementById('badgeList');
+            if(numbers.length === 0) {
+                list.innerHTML = '<span style="color:#aaa; font-size:1rem;">ยังไม่มีเลขที่ในระบบ</span>';
+                return;
+            }
+            list.innerHTML = numbers.map(n => `
+                <div class="badge-item">
+                    #${n} <span onclick="deleteNumber(${n})">×</span>
+                </div>
+            `).join('');
+        }
+
+        function goToRaceScreen() {
+            if (numbers.length === 0) {
+                alert('กรุณาเพิ่มเลขที่อย่างน้อย 1 ตัวก่อนครับ!');
+                return;
+            }
+            initAudio();
+            const timeVal = parseInt(document.getElementById('timeInput').value);
+            totalRaceTime = !isNaN(timeVal) && timeVal > 0 ? timeVal : 10;
+            timeLeft = totalRaceTime;
+            pausedElapsed = 0;
+            updateTimerUI();
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('raceScreen').style.display = 'flex';
+            spawnAllCarsOnTrack();
+        }
+
+        function goToSetupScreen() {
+            clearInterval(timerInterval);
+            cancelAnimationFrame(animationFrameId);
+            stopCuteCafeBGM();
+            isRacing = false;
+            pausedElapsed = 0;
+            document.getElementById('raceTrack').classList.remove('moving');
+            document.getElementById('finishLine').classList.remove('reveal');
+            document.getElementById('startBtn').disabled = false;
+            closePopup();
+            document.getElementById('raceScreen').style.display = 'none';
+            document.getElementById('setupScreen').style.display = 'block';
+            document.getElementById('winnerBoard').innerText = "🚌 รถแข่งทุกคันพร้อมซิ่งแล้วจ้า!";
+        }
+
+        function spawnAllCarsOnTrack() {
+            const track = document.getElementById('raceTrack');
+            const elementsToKeep = track.querySelectorAll('.track-border, .finish-line');
+            track.innerHTML = '';
+            elementsToKeep.forEach(el => track.appendChild(el));
+            document.getElementById('finishLine').classList.remove('reveal');
+
+            cars = [];
+            const borderPadding = 65; 
+            const availableHeight = track.clientHeight - (borderPadding * 2); 
+            
+            let carScale = 1.0;
+            if (numbers.length > 15) carScale = 0.75;
+            if (numbers.length > 25) carScale = 0.52;
+
+            const spacing = numbers.length > 1 ? availableHeight / (numbers.length - 1) : 0;
+
+            numbers.forEach((num, index) => {
+                const carDiv = document.createElement('div');
+                carDiv.className = 'car';
+                carDiv.style.transformOrigin = 'left center';
+                
+                const startX = 30; 
+                const startY = borderPadding + (index * spacing) - (30 * carScale); 
+
+                carDiv.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(${carScale})`;
+                const emoji = carEmojis[index % carEmojis.length];
+                
+                carDiv.innerHTML = `
+                    <div class="car-sprite">${emoji}</div>
+                    <div class="car-number">${num}</div>
+                `;
+
+                track.appendChild(carDiv);
+
+                cars.push({
+                    id: num,
+                    element: carDiv,
+                    baseScale: carScale,
+                    x: startX,
+                    y: startY,
+                    driftPattern: Math.random() * 5,
+                    finalPositionOffset: Math.random() * 120 
+                });
+            });
+
+            document.getElementById('winnerBoard').innerText = `พร้อมแข่ง: ${numbers.length} คัน`;
+        }
+
+        function updateTimerUI() {
+            const min = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const sec = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').innerText = `00:${min}:${sec}`;
+        }
+
+        function pauseRace() {
+            if (!isRacing) return;
+            clearInterval(timerInterval);
+            cancelAnimationFrame(animationFrameId);
+            stopCuteCafeBGM();
+            document.getElementById('raceTrack').classList.remove('moving');
+            
+            pausedElapsed += performance.now() - raceStartTime;
+            isRacing = false;
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function closePopup() {
+            document.getElementById('victoryPopup').style.display = 'none';
+        }
+
+        // ==========================================
+        // ระบบขับเคลื่อน Realtime 60FPS
+        // ==========================================
+        function startCarRace() {
+            if (cars.length === 0 || isRacing) return;
+
+            isRacing = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('winnerBoard').innerText = "กำลังแข่งกันอย่างน่ารัก... 🏎️💨";
+            closePopup();
+            document.getElementById('raceTrack').classList.add('moving');
+            
+            // เรียกใช้ดนตรีใหม่
+            startCuteCafeBGM();
+
+            if (pausedElapsed === 0) {
+                luckyWinnerId = numbers[Math.floor(Math.random() * numbers.length)];
+                timeLeft = totalRaceTime;
+                updateTimerUI();
+            }
+
+            raceStartTime = performance.now();
+            const durationMs = totalRaceTime * 1000;
+
+            timerInterval = setInterval(() => {
+                let currentElapsed = pausedElapsed + (performance.now() - raceStartTime);
+                let calculatedTimeLeft = Math.ceil((durationMs - currentElapsed) / 1000);
+                
+                if (calculatedTimeLeft >= 0) {
+                    timeLeft = calculatedTimeLeft;
+                    updateTimerUI();
+
+                    // 🔔 เสียงแจ้งเตือนนับถอยหลังใสๆ 3 วินาทีสุดท้ายก่อนเข้าเส้นชัย
+                    if (timeLeft <= 3 && timeLeft > 0) {
+                        playCuteNote(880.00, 0.1, 0.08, 'sine'); // เสียง "ปิ๊บ" โทนสูงนุ่มฟู
+                        document.getElementById('finishLine').classList.add('reveal');
+                    }
+                }
+            }, 100);
+
+            const track = document.getElementById('raceTrack');
+            const startX = 30;
+            const finishLineX = track.clientWidth - 430; 
+            const totalDistance = finishLineX - startX;
+
+            function updateFrame(currentTime) {
+                let totalElapsed = pausedElapsed + (currentTime - raceStartTime);
+                let progress = Math.min(totalElapsed / durationMs, 1.0);
+
+                let hasWinnerCrossed = false;
+
+                cars.forEach(car => {
+                    let carProgress = 0;
+
+                    if (progress < 0.8) {
+                        let smoothFactor = Math.sin(progress * Math.PI * 0.5);
+                        let wave = 0.08 * Math.sin(progress * Math.PI * 1.5 + car.driftPattern);
+                        carProgress = (smoothFactor * 0.6) + wave;
+                        if (carProgress < 0) carProgress = 0;
+                    } else {
+                        let finishStageProgress = (progress - 0.8) / 0.2; 
+                        let startFrom = 0.55 + (0.05 * Math.sin(0.8 * Math.PI * 1.5 + car.driftPattern));
+
+                        if (car.id === luckyWinnerId) {
+                            carProgress = startFrom + ((1.0 - startFrom) * finishStageProgress);
+                        } else {
+                            let limit = 0.75 + (car.finalPositionOffset / 120) * 0.15;
+                            carProgress = startFrom + ((limit - startFrom) * finishStageProgress);
+                        }
+                    }
+
+                    car.x = startX + (totalDistance * carProgress);
+                    car.element.style.transform = `translate3d(${car.x}px, ${car.y}px, 0) scale(${car.baseScale})`;
+
+                    if (progress >= 1.0 && car.id === luckyWinnerId && !hasWinnerCrossed) {
+                        hasWinnerCrossed = true;
+                        cancelAnimationFrame(animationFrameId);
+                        clearInterval(timerInterval);
+                        
+                        stopCuteCafeBGM(); 
+                        playCuteVictorySound(); // เรียกเสียงชัยชนะแบบคาเฟ่
+
+                        isRacing = false;
+                        pausedElapsed = 0; 
+                        timeLeft = 0;
+                        updateTimerUI();
+
+                        document.getElementById('raceTrack').classList.remove('moving');
+                        document.getElementById('startBtn').disabled = false;
+
+                        document.getElementById('winnerBoard').innerHTML = `🎉 รอบนี้เลขที่ชนะคือ: <span style="font-size:3.5rem; color:#0288d1; margin-left:15px;">#${car.id}</span> 🎉`;
+
+                        document.getElementById('popupWinnerText').innerText = `NO. ${car.id} 🏆`;
+                        document.getElementById('victoryPopup').style.display = 'flex';
+
+                        car.element.style.transform = `translate3d(${car.x}px, ${car.y}px, 0) scale(${car.baseScale * 1.4})`;
+                        car.element.style.filter = 'drop-shadow(0 0 25px rgba(2, 136, 209, 0.4))';
+                        car.element.style.zIndex = '999';
+                    }
+                });
+
+                if (isRacing && progress < 1.0) {
+                    animationFrameId = requestAnimationFrame(updateFrame);
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(updateFrame);
+        }
+
+        updateSetupBadges();
+    </script>
+</body>
+</html>
